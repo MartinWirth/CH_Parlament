@@ -16,7 +16,7 @@ test('results omit Fraktion but retain other columns and faction filter', () => 
   const { fields, cols } = configuration();
   assert.equal(fields.fraktion, 'Fraktion');
   assert.deepEqual(Object.keys(cols), [
-    'name', 'rat', 'partei', 'kanton', 'geschlecht',
+    'name', 'rat', 'partei', 'kanton', 'geschlecht', 'email',
     'socialmedia', 'social_parliament', 'social_party', 'social_personal'
   ]);
 });
