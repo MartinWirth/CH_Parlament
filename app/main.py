@@ -228,6 +228,22 @@ async def fetch_communications(language, person_numbers=None):
         return rows, diagnostic
 
 
+def communication_emails(rows):
+    """Use only published parliamentary-domain email addresses."""
+    result = {}
+    for row in rows:
+        number = row.get("PersonNumber")
+        address = row.get("Address")
+        if not number or not isinstance(address, str):
+            continue
+        address = address.strip()
+        if address.lower().startswith("mailto:"):
+            address = address[7:]
+        if re.fullmatch(r"[A-Za-z0-9._+%-]+@parl(?:ament)?\\.ch", address, re.IGNORECASE):
+            result.setdefault(str(number), set()).add(address.lower())
+    return {number: sorted(values)[0] for number, values in result.items()}
+
+
 def communication_profiles(rows):
     """Match only explicit social-network URLs and a person number."""
     domains = {
@@ -1580,7 +1596,9 @@ async def members(language: str = Query("DE", pattern="^(DE|FR|IT|RM)$")):
     result = [normalize(row) for row in rows if is_current(row)]
     communications, communication_debug = await fetch_communications(language, {member["id"] for member in result})
     profiles = communication_profiles(communications)
+    emails = communication_emails(communications)
     for member in result:
+        member["email"] = emails.get(member["id"], "")
         member["socialmedia"].update(profiles.get(member["id"], {}))
     logger.info("Members normalized raw=%d current=%d sample=%s", len(rows), len(result), result[0] if result else None)
     # One member can appear in several records; preserve distinct council memberships.
