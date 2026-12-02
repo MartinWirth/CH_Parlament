@@ -2,6 +2,7 @@ name: Python tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
 jobs:
   pytest:
     runs-on: ubuntu-latest
@@ -12,3 +13,12 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements.txt
       - run: python -m pytest -q
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: find app/static -name '*.js' -exec node --check {} \;
+      - run: node --test tests/frontend/*.test.cjs
